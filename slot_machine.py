@@ -127,6 +127,7 @@ class SlotMachine:
         return best_payout, best_symbol
 
     def evaluate(self, grid: list[list[Symbol]]) -> PlayResult:
+        # Precondition: grid must be rows×cols and contain Symbol instances from this machine.
         winning_lines: list[tuple[str, str, float]] = []
         total = 0.0
         for line_type, line in self._get_lines(grid):
@@ -250,10 +251,20 @@ class TestClassicFruit(unittest.TestCase):
         self.assertAlmostEqual(result.gross_payout, 50.0)
 
     def test_best_payout_chosen_per_line(self):
-        # Two symbols have a count match; only the higher-value one should count.
-        # 3 lemons (8x) vs impossible to have two different 3-counts in one line.
-        result = CLASSIC_FRUIT.evaluate([[_LEMON, _LEMON, _LEMON]])
-        self.assertAlmostEqual(result.gross_payout, 8.0)
+        # Machine where both cherry (2×→5x) and lemon (2×→3x) match on the same line.
+        # Engine must return only the higher payout (5.0), not the sum (8.0).
+        _dual = SlotMachine(
+            name="Dual", theme="Test", cost=1.0,
+            symbols=[_CHERRY, _LEMON, _GRAPE],
+            rows=1, cols=4,
+            win_lines=["rows"],
+            pay_rules={
+                "cherry": {2: 5.0},
+                "lemon":  {2: 3.0},
+            },
+        )
+        result = _dual.evaluate([[_CHERRY, _CHERRY, _LEMON, _LEMON]])
+        self.assertAlmostEqual(result.gross_payout, 5.0)
 
 
 class TestSpaceMatrix(unittest.TestCase):
@@ -347,7 +358,14 @@ class TestTreasureGrid(unittest.TestCase):
         self.assertIn(15.0, payouts)
 
     def test_diagonals_not_evaluated(self):
-        result = TREASURE_GRID.evaluate(TREASURE_GRID.spin())
+        # Grid with a jackpot on both diagonals — would win if diagonals were active.
+        # TREASURE_GRID only uses rows+cols, so no diag line type should appear.
+        grid = [
+            [_CHEST,  _GEM,    _GEM,    _GEM,    _CHEST],
+            [_GEM,    _CHEST,  _GEM,    _CHEST,  _GEM],
+            [_GEM,    _GEM,    _CHEST,  _GEM,    _GEM],
+        ]
+        result = TREASURE_GRID.evaluate(grid)
         line_types = [w[0] for w in result.winning_lines]
         self.assertFalse(any("diag" in lt for lt in line_types))
 
@@ -378,7 +396,8 @@ class TestNetCalculation(unittest.TestCase):
         self.assertAlmostEqual(result.net, -CLASSIC_FRUIT.cost)
 
     def test_cost_stored_in_result(self):
-        result = SPACE_MATRIX.evaluate(SPACE_MATRIX.spin())
+        grid = [[_ROCKET, _MOON, _STAR], [_STAR, _ROCKET, _MOON], [_MOON, _STAR, _ROCKET]]
+        result = SPACE_MATRIX.evaluate(grid)
         self.assertAlmostEqual(result.cost, SPACE_MATRIX.cost)
 
 

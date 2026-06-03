@@ -275,14 +275,16 @@ class TestSpaceMatrix(unittest.TestCase):
         self.assertTrue(all(len(row) == 3 for row in grid))
 
     def test_row_win(self):
+        # row0 wins; diagonals don't — [2][2] and [2][0] are non-rocket to avoid 2-rocket diag rule.
         grid = [
             [_ROCKET, _ROCKET, _ROCKET],
             [_MOON,   _STAR,   _ALIEN],
-            [_STAR,   _MOON,   _ROCKET],
+            [_STAR,   _ALIEN,  _MOON],
         ]
         result = SPACE_MATRIX.evaluate(grid)
         line_payouts = {w[0]: w[2] for w in result.winning_lines}
         self.assertAlmostEqual(line_payouts.get("row0"), 8.0)  # 3 rockets = 4.0 * 2.0
+        self.assertEqual(len(result.winning_lines), 1)          # only row0, no diagonal fire
 
     def test_main_diagonal_win(self):
         grid = [

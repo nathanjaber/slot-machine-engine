@@ -31,8 +31,8 @@ When you launch the game you are prompted to insert money — like feeding bills
 
 ```
 Insert bills — whole dollars only (e.g. 20).
-  Amount ($): 50
-Balance: $50.00
+  Amount ($): 100
+Balance: $100.00
 ```
 
 Invalid input (decimals, zero, negative, text) is rejected and re-prompted. Type `q` to cancel before inserting.

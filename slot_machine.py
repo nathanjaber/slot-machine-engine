@@ -411,29 +411,34 @@ class TestTreasureGrid(unittest.TestCase):
 
 class TestInsertBills(unittest.TestCase):
 
+    def _silent(self, fn):
+        """Call fn() with stdout suppressed. Keeps test output clean."""
+        with patch("sys.stdout", new_callable=io.StringIO):
+            return fn()
+
     def test_valid_integer_returns_amount(self):
         with patch("builtins.input", return_value="50"):
-            self.assertEqual(_insert_bills(), 50)
+            self.assertEqual(self._silent(_insert_bills), 50)
 
     def test_quit_returns_none(self):
         with patch("builtins.input", return_value="q"):
-            self.assertIsNone(_insert_bills())
+            self.assertIsNone(self._silent(_insert_bills))
 
     def test_rejects_zero_then_accepts(self):
         with patch("builtins.input", side_effect=["0", "10"]):
-            self.assertEqual(_insert_bills(), 10)
+            self.assertEqual(self._silent(_insert_bills), 10)
 
     def test_rejects_negative_then_accepts(self):
         with patch("builtins.input", side_effect=["-5", "20"]):
-            self.assertEqual(_insert_bills(), 20)
+            self.assertEqual(self._silent(_insert_bills), 20)
 
     def test_rejects_float_string_then_accepts(self):
         with patch("builtins.input", side_effect=["5.5", "5"]):
-            self.assertEqual(_insert_bills(), 5)
+            self.assertEqual(self._silent(_insert_bills), 5)
 
     def test_rejects_non_numeric_then_accepts(self):
         with patch("builtins.input", side_effect=["abc", "15"]):
-            self.assertEqual(_insert_bills(), 15)
+            self.assertEqual(self._silent(_insert_bills), 15)
 
     def test_add_bills_during_play_increases_balance(self):
         # Start $5, pick machine 1, press 'a', insert $20 → balance $25, then quit.
@@ -447,9 +452,7 @@ class TestInsertBills(unittest.TestCase):
         with patch("builtins.input", side_effect=["1", "a", "q", "q"]):
             with patch("sys.stdout", new_callable=io.StringIO) as mock_out:
                 play_interactive(starting_balance=10)
-        output = mock_out.getvalue()
-        self.assertNotIn("$0.00", output)   # balance never dropped to zero
-        self.assertIn("started with $10", output)
+        self.assertIn("Final balance: $10.00  (started with $10.00)", mock_out.getvalue())
 
 
 class TestNetCalculation(unittest.TestCase):
@@ -546,7 +549,7 @@ def play_interactive(starting_balance: Optional[int] = None) -> None:
         print(result)
         print(f"Balance after: ${balance:.2f}")
 
-    print(f"\nFinal balance: ${balance:.2f}  (started with ${starting_balance})")
+    print(f"\nFinal balance: ${balance:.2f}  (started with ${float(starting_balance):.2f})")
     diff = balance - starting_balance
     print(f"Session result: {'+' if diff >= 0 else ''}{diff:.2f}")
 

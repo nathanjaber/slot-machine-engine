@@ -383,7 +383,7 @@ class TestNetCalculation(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Smoke demo (runs when executed directly)
+# Smoke demo
 # ---------------------------------------------------------------------------
 
 def _demo() -> None:
@@ -395,9 +395,72 @@ def _demo() -> None:
         print(machine.play())
 
 
-if __name__ == "__main__":
-    _demo()
+# ---------------------------------------------------------------------------
+# Interactive play loop
+# ---------------------------------------------------------------------------
+
+_MACHINES = [CLASSIC_FRUIT, SPACE_MATRIX, TREASURE_GRID]
+
+
+def play_interactive(starting_balance: float = 100.0) -> None:
+    balance = starting_balance
     print("\n" + "=" * 40)
-    print("RUNNING TESTS")
-    print("=" * 40 + "\n")
-    unittest.main(verbosity=2, exit=True)
+    print("  SLOT MACHINE  —  Interactive Mode")
+    print("=" * 40)
+    print(f"Starting balance: ${balance:.2f}")
+    print("Type 'q' at any prompt to quit.\n")
+
+    machine = _pick_machine()
+    if machine is None:
+        return
+
+    while True:
+        print(f"\nBalance: ${balance:.2f}  |  Machine: {machine.name}  |  Cost: ${machine.cost:.2f}")
+        cmd = input("  [Enter] spin  [m] change machine  [q] quit  > ").strip().lower()
+
+        if cmd == "q":
+            break
+        if cmd == "m":
+            machine = _pick_machine()
+            if machine is None:
+                break
+            continue
+
+        if balance < machine.cost:
+            print(f"Not enough balance (need ${machine.cost:.2f}).")
+            break
+
+        balance -= machine.cost
+        result = machine.play()
+        balance += result.gross_payout
+        print(result)
+        print(f"Balance after: ${balance:.2f}")
+
+    print(f"\nFinal balance: ${balance:.2f}  (started with ${starting_balance:.2f})")
+    diff = balance - starting_balance
+    print(f"Session result: {'+' if diff >= 0 else ''}{diff:.2f}")
+
+
+def _pick_machine() -> Optional[SlotMachine]:
+    print("\nAvailable machines:")
+    for i, m in enumerate(_MACHINES, 1):
+        print(f"  {i}. {m.name:15s}  cost=${m.cost:.2f}  grid={m.rows}x{m.cols}  theme={m.theme}")
+    while True:
+        raw = input("Pick a machine (number) or 'q' to quit: ").strip().lower()
+        if raw == "q":
+            return None
+        if raw.isdigit() and 1 <= int(raw) <= len(_MACHINES):
+            return _MACHINES[int(raw) - 1]
+        print(f"Enter a number between 1 and {len(_MACHINES)}.")
+
+
+if __name__ == "__main__":
+    import sys
+    if "--test" in sys.argv:
+        sys.argv.remove("--test")
+        print("=" * 40)
+        print("RUNNING TESTS")
+        print("=" * 40 + "\n")
+        unittest.main(verbosity=2, exit=True)
+    else:
+        play_interactive()

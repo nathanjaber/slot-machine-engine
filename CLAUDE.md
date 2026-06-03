@@ -59,7 +59,7 @@ slot_machine.py
 ├── _pick_machine()      — numbered machine selector
 │
 └── TestClassicFruit / TestSpaceMatrix / TestTreasureGrid / TestNetCalculation
-    28 tests — shape, win/no-win, line isolation, accumulation, net calc, bill insertion validation
+    30 tests — shape, win/no-win, line isolation, accumulation, net calc, bill insertion validation, mid-session top-up
 ```
 
 ### Key design decision

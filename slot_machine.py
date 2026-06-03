@@ -1,4 +1,6 @@
+import io
 import random
+import sys
 import unittest
 from dataclasses import dataclass
 from typing import Optional
@@ -433,6 +435,22 @@ class TestInsertBills(unittest.TestCase):
         with patch("builtins.input", side_effect=["abc", "15"]):
             self.assertEqual(_insert_bills(), 15)
 
+    def test_add_bills_during_play_increases_balance(self):
+        # Start $5, pick machine 1, press 'a', insert $20 → balance $25, then quit.
+        with patch("builtins.input", side_effect=["1", "a", "20", "q"]):
+            with patch("sys.stdout", new_callable=io.StringIO) as mock_out:
+                play_interactive(starting_balance=5)
+        self.assertIn("$25.00", mock_out.getvalue())
+
+    def test_add_bills_cancelled_balance_unchanged(self):
+        # Start $10, press 'a', cancel with 'q' → balance stays $10, then quit.
+        with patch("builtins.input", side_effect=["1", "a", "q", "q"]):
+            with patch("sys.stdout", new_callable=io.StringIO) as mock_out:
+                play_interactive(starting_balance=10)
+        output = mock_out.getvalue()
+        self.assertNotIn("$0.00", output)   # balance never dropped to zero
+        self.assertIn("started with $10", output)
+
 
 class TestNetCalculation(unittest.TestCase):
 
@@ -502,7 +520,7 @@ def play_interactive(starting_balance: Optional[int] = None) -> None:
 
     while True:
         print(f"\nBalance: ${balance:.2f}  |  Machine: {machine.name}  |  Cost: ${machine.cost:.2f}")
-        cmd = input("  [Enter] spin  [m] change machine  [q] quit  > ").strip().lower()
+        cmd = input("  [Enter] spin  [a] add bills  [m] change machine  [q] quit  > ").strip().lower()
 
         if cmd == "q":
             break
@@ -510,6 +528,12 @@ def play_interactive(starting_balance: Optional[int] = None) -> None:
             machine = _pick_machine()
             if machine is None:
                 break
+            continue
+        if cmd == "a":
+            amount = _insert_bills()
+            if amount is not None:
+                balance += amount
+                print(f"Balance: ${balance:.2f}")
             continue
 
         if balance < machine.cost:

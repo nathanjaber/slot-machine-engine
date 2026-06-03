@@ -70,6 +70,7 @@ Wins:
 | Input | Action |
 |-------|--------|
 | `Enter` | Spin the current machine |
+| `a` | Add more bills to your balance |
 | `m` | Switch to a different machine |
 | `q` | Quit and see session result |
 
@@ -181,4 +182,4 @@ _MACHINES = [CLASSIC_FRUIT, SPACE_MATRIX, TREASURE_GRID, MY_MACHINE]
 python3 slot_machine.py --test
 ```
 
-28 tests cover grid shape, win/no-win scenarios for every machine, win-line isolation (e.g. cols not scored when not configured), multi-line accumulation, net calculation correctness, and bill insertion validation (valid input, quit, zero/negative/float/non-numeric rejection with re-prompt).
+30 tests cover grid shape, win/no-win scenarios for every machine, win-line isolation (e.g. cols not scored when not configured), multi-line accumulation, net calculation correctness, bill insertion validation (valid input, quit, zero/negative/float/non-numeric rejection with re-prompt), and mid-session bill top-up (balance increases correctly; cancelled top-up leaves balance unchanged).

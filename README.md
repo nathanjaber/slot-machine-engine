@@ -182,3 +182,30 @@ python3 slot_machine.py --test
 ```
 
 30 tests cover grid shape, win/no-win scenarios for every machine, win-line isolation (e.g. cols not scored when not configured), multi-line accumulation, net calculation correctness, bill insertion validation (valid input, quit, zero/negative/float/non-numeric rejection with re-prompt), and mid-session bill top-up (balance increases correctly; cancelled top-up leaves balance unchanged).
+
+---
+
+## Versions
+
+The repository history shows the full progression of the solution.
+
+**Latest version** — clone and run directly:
+
+```bash
+git clone <repo-url>
+cd slotmachineex
+python3 slot_machine.py
+```
+
+**v1 — initial implementation** (first commit, single session):
+
+```bash
+git checkout 4089b38
+python3 slot_machine.py
+```
+
+To return to the latest version:
+
+```bash
+git checkout main
+```

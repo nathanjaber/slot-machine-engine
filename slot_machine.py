@@ -2,6 +2,7 @@ import random
 import unittest
 from dataclasses import dataclass
 from typing import Optional
+from unittest.mock import patch
 
 
 # ---------------------------------------------------------------------------
@@ -406,6 +407,33 @@ class TestTreasureGrid(unittest.TestCase):
         self.assertIn(75.0, payouts)
 
 
+class TestInsertBills(unittest.TestCase):
+
+    def test_valid_integer_returns_amount(self):
+        with patch("builtins.input", return_value="50"):
+            self.assertEqual(_insert_bills(), 50)
+
+    def test_quit_returns_none(self):
+        with patch("builtins.input", return_value="q"):
+            self.assertIsNone(_insert_bills())
+
+    def test_rejects_zero_then_accepts(self):
+        with patch("builtins.input", side_effect=["0", "10"]):
+            self.assertEqual(_insert_bills(), 10)
+
+    def test_rejects_negative_then_accepts(self):
+        with patch("builtins.input", side_effect=["-5", "20"]):
+            self.assertEqual(_insert_bills(), 20)
+
+    def test_rejects_float_string_then_accepts(self):
+        with patch("builtins.input", side_effect=["5.5", "5"]):
+            self.assertEqual(_insert_bills(), 5)
+
+    def test_rejects_non_numeric_then_accepts(self):
+        with patch("builtins.input", side_effect=["abc", "15"]):
+            self.assertEqual(_insert_bills(), 15)
+
+
 class TestNetCalculation(unittest.TestCase):
 
     def test_net_equals_gross_minus_cost(self):
@@ -442,12 +470,30 @@ def _demo() -> None:
 _MACHINES = [CLASSIC_FRUIT, SPACE_MATRIX, TREASURE_GRID]
 
 
-def play_interactive(starting_balance: float = 100.0) -> None:
-    balance = starting_balance
+def _insert_bills() -> Optional[int]:
+    """Prompt for a whole-dollar bill amount. Returns the integer or None on quit."""
+    print("\nInsert bills — whole dollars only (e.g. 20).")
+    while True:
+        raw = input("  Amount ($): ").strip().lower()
+        if raw == "q":
+            return None
+        if raw.isdigit() and int(raw) > 0:
+            return int(raw)
+        print("  Invalid. Enter a positive whole number or 'q' to cancel.")
+
+
+def play_interactive(starting_balance: Optional[int] = None) -> None:
     print("\n" + "=" * 40)
     print("  SLOT MACHINE  —  Interactive Mode")
     print("=" * 40)
-    print(f"Starting balance: ${balance:.2f}")
+
+    if starting_balance is None:
+        starting_balance = _insert_bills()
+        if starting_balance is None:
+            return
+
+    balance = float(starting_balance)
+    print(f"Balance: ${balance:.2f}")
     print("Type 'q' at any prompt to quit.\n")
 
     machine = _pick_machine()
@@ -476,7 +522,7 @@ def play_interactive(starting_balance: float = 100.0) -> None:
         print(result)
         print(f"Balance after: ${balance:.2f}")
 
-    print(f"\nFinal balance: ${balance:.2f}  (started with ${starting_balance:.2f})")
+    print(f"\nFinal balance: ${balance:.2f}  (started with ${starting_balance})")
     diff = balance - starting_balance
     print(f"Session result: {'+' if diff >= 0 else ''}{diff:.2f}")
 

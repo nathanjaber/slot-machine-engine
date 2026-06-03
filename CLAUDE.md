@@ -54,11 +54,12 @@ slot_machine.py
 │   ├── SPACE_MATRIX    3×3  rows + diagonals   🚀🌙⭐👾
 │   └── TREASURE_GRID   3×5  rows + cols        💎👑🏆🎁
 │
-├── play_interactive()   — balance tracking, machine picker, spin loop
+├── play_interactive()   — bill insertion, balance tracking, machine picker, spin loop
+├── _insert_bills()      — prompts for whole-dollar amount, validates, returns int or None
 ├── _pick_machine()      — numbered machine selector
 │
 └── TestClassicFruit / TestSpaceMatrix / TestTreasureGrid / TestNetCalculation
-    22 tests — shape, win/no-win, line isolation, accumulation, net calc
+    28 tests — shape, win/no-win, line isolation, accumulation, net calc, bill insertion validation
 ```
 
 ### Key design decision

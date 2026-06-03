@@ -25,9 +25,19 @@ python3 slot_machine.py --test
 
 ## How to Play
 
-When you launch the game you start with **$100.00** in balance.
+### 1. Insert bills
 
-### 1. Pick a machine
+When you launch the game you are prompted to insert money — like feeding bills into a real machine. Enter any positive whole dollar amount (each unit = $1).
+
+```
+Insert bills — whole dollars only (e.g. 20).
+  Amount ($): 50
+Balance: $50.00
+```
+
+Invalid input (decimals, zero, negative, text) is rejected and re-prompted. Type `q` to cancel before inserting.
+
+### 2. Pick a machine
 
 ```
 Available machines:
@@ -37,7 +47,7 @@ Available machines:
 Pick a machine (number) or 'q' to quit:
 ```
 
-### 2. Spin and read your result
+### 3. Spin and read your result
 
 ```
 Balance: $100.00  |  Machine: Space Matrix  |  Cost: $2.00
@@ -55,7 +65,7 @@ Wins:
   [row0      ] 🚀 🚀 🚀  →  +8.0
 ```
 
-### 3. Controls
+### 4. Controls
 
 | Input | Action |
 |-------|--------|
@@ -171,4 +181,4 @@ _MACHINES = [CLASSIC_FRUIT, SPACE_MATRIX, TREASURE_GRID, MY_MACHINE]
 python3 slot_machine.py --test
 ```
 
-22 tests cover grid shape, win/no-win scenarios for every machine, win-line isolation (e.g. cols not scored when not configured), multi-line accumulation, and net calculation correctness.
+28 tests cover grid shape, win/no-win scenarios for every machine, win-line isolation (e.g. cols not scored when not configured), multi-line accumulation, net calculation correctness, and bill insertion validation (valid input, quit, zero/negative/float/non-numeric rejection with re-prompt).

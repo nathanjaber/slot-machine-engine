@@ -171,4 +171,4 @@ _MACHINES = [CLASSIC_FRUIT, SPACE_MATRIX, TREASURE_GRID, MY_MACHINE]
 python3 slot_machine.py --test
 ```
 
-20 tests cover grid shape, win/no-win scenarios for every machine, win-line isolation (e.g. cols not scored when not configured), multi-line accumulation, and net calculation correctness.
+22 tests cover grid shape, win/no-win scenarios for every machine, win-line isolation (e.g. cols not scored when not configured), multi-line accumulation, and net calculation correctness.

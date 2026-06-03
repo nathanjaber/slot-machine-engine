@@ -281,8 +281,8 @@ class TestSpaceMatrix(unittest.TestCase):
             [_STAR,   _MOON,   _ROCKET],
         ]
         result = SPACE_MATRIX.evaluate(grid)
-        # row0: 3 rockets = 4.0 * 2.0 = 8.0
-        self.assertIn(8.0, [w[2] for w in result.winning_lines])
+        line_payouts = {w[0]: w[2] for w in result.winning_lines}
+        self.assertAlmostEqual(line_payouts.get("row0"), 8.0)  # 3 rockets = 4.0 * 2.0
 
     def test_main_diagonal_win(self):
         grid = [
@@ -291,8 +291,8 @@ class TestSpaceMatrix(unittest.TestCase):
             [_MOON,   _ROCKET, _ALIEN],
         ]
         result = SPACE_MATRIX.evaluate(grid)
-        # diag_main: 3 aliens = 40.0 * 2.0 = 80.0
-        self.assertIn(80.0, [w[2] for w in result.winning_lines])
+        line_payouts = {w[0]: w[2] for w in result.winning_lines}
+        self.assertAlmostEqual(line_payouts.get("diag_main"), 80.0)  # 3 aliens = 40.0 * 2.0
 
     def test_anti_diagonal_win(self):
         grid = [
@@ -301,8 +301,20 @@ class TestSpaceMatrix(unittest.TestCase):
             [_STAR,   _MOON,   _ROCKET],
         ]
         result = SPACE_MATRIX.evaluate(grid)
-        # diag_anti: STAR(0,2), STAR(1,1), STAR(2,0) = 3 stars = 15.0 * 2.0 = 30.0
-        self.assertIn(30.0, [w[2] for w in result.winning_lines])
+        line_payouts = {w[0]: w[2] for w in result.winning_lines}
+        self.assertAlmostEqual(line_payouts.get("diag_anti"), 30.0)  # 3 stars = 15.0 * 2.0
+
+    def test_no_match_no_win(self):
+        # All rows and diagonals have one of each symbol — no run of 2+ anywhere.
+        # ROCKET is the only symbol with a 2-match rule; none appear twice in any line.
+        grid = [
+            [_ROCKET, _MOON,   _STAR],
+            [_MOON,   _ALIEN,  _ROCKET],
+            [_STAR,   _ROCKET, _MOON],
+        ]
+        result = SPACE_MATRIX.evaluate(grid)
+        self.assertAlmostEqual(result.gross_payout, 0.0)
+        self.assertEqual(result.winning_lines, [])
 
     def test_cols_not_evaluated(self):
         # col0 has 3 aliens — but "cols" is not in SPACE_MATRIX.win_lines
@@ -340,11 +352,9 @@ class TestTreasureGrid(unittest.TestCase):
             [_CROWN,  _GEM,    _CROWN,  _CROWN, _TROPHY],
         ]
         result = TREASURE_GRID.evaluate(grid)
-        payouts = [w[2] for w in result.winning_lines]
-        # row0: 3 chests = 10.0 * 3.0 = 30.0
-        self.assertIn(30.0, payouts)
-        # row1: 4 gems = 5.0 * 3.0 = 15.0
-        self.assertIn(15.0, payouts)
+        line_payouts = {w[0]: w[2] for w in result.winning_lines}
+        self.assertAlmostEqual(line_payouts.get("row0"), 30.0)   # 3 chests = 10.0 * 3.0
+        self.assertAlmostEqual(line_payouts.get("row1"), 15.0)   # 4 gems   = 5.0  * 3.0
 
     def test_col_win_three_trophies(self):
         grid = [
@@ -353,9 +363,18 @@ class TestTreasureGrid(unittest.TestCase):
             [_TROPHY, _GEM,   _CROWN, _GEM,   _CROWN],
         ]
         result = TREASURE_GRID.evaluate(grid)
-        payouts = [w[2] for w in result.winning_lines]
-        # col0: 3 trophies = 5.0 * 3.0 = 15.0
-        self.assertIn(15.0, payouts)
+        line_payouts = {w[0]: w[2] for w in result.winning_lines}
+        self.assertAlmostEqual(line_payouts.get("col0"), 15.0)   # 3 trophies = 5.0 * 3.0
+
+    def test_no_match_no_win(self):
+        grid = [
+            [_GEM,    _CROWN,  _TROPHY, _CHEST,  _GEM],
+            [_CROWN,  _TROPHY, _CHEST,  _GEM,    _CROWN],
+            [_TROPHY, _CHEST,  _GEM,    _CROWN,  _TROPHY],
+        ]
+        result = TREASURE_GRID.evaluate(grid)
+        self.assertAlmostEqual(result.gross_payout, 0.0)
+        self.assertEqual(result.winning_lines, [])
 
     def test_diagonals_not_evaluated(self):
         # Grid with a jackpot on both diagonals — would win if diagonals were active.

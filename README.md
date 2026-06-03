@@ -59,10 +59,10 @@ Balance: $100.00  |  Machine: Space Matrix  |  Cost: $2.00
 ⭐ | 👾 | 🌙
 ==============================
 Cost   : 2.0
-Payout : 8.0
-Net    : +6.00
+Payout : 2.0
+Net    : +0.00
 Wins:
-  [row0      ] 🚀 🚀 🚀  →  +8.0
+  [row0      ] 🚀 🚀 🚀  →  +2.0
 ```
 
 ### 4. Controls

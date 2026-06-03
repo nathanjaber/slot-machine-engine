@@ -51,7 +51,7 @@ Pick a machine (number) or 'q' to quit:
 
 ```
 Balance: $100.00  |  Machine: Space Matrix  |  Cost: $2.00
-  [Enter] spin  [m] change machine  [q] quit  >
+  [Enter] spin  [a] add bills  [m] change machine  [q] quit  >
 
 ==============================
 🚀 | 🚀 | 🚀

@@ -1,6 +1,5 @@
 import io
 import random
-import sys
 import unittest
 from dataclasses import dataclass
 from typing import Optional

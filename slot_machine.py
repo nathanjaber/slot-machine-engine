@@ -168,11 +168,12 @@ CLASSIC_FRUIT = SlotMachine(
     rows=1,
     cols=3,
     win_lines=["rows"],
+    # RTP ≈ 88%: 0.0569×5 + 0.2731×0.5 + 0.0291×9 + 0.0123×14 + 0.000456×60 = 0.883
     pay_rules={
-        "cherry": {3: 5.0, 2: 1.5},
-        "lemon":  {3: 8.0},
-        "grape":  {3: 12.0},
-        "seven":  {3: 50.0},
+        "cherry": {3: 5.0, 2: 0.5},
+        "lemon":  {3: 9.0},
+        "grape":  {3: 14.0},
+        "seven":  {3: 60.0},
     },
 )
 
@@ -190,15 +191,16 @@ SPACE_MATRIX = SlotMachine(
     rows=3,
     cols=3,
     win_lines=["rows", "diagonals"],
+    # RTP ≈ 89%: per line 0.064×1 + 0.027×2 + 0.008×5 + 0.001×20 = 0.178; 5 lines × 0.178 × $2 / $2
     pay_rules={
-        "rocket": {3: 4.0, 2: 1.0},
-        "moon":   {3: 8.0},
-        "star":   {3: 15.0},
-        "alien":  {3: 40.0},
+        "rocket": {3: 1.0},
+        "moon":   {3: 2.0},
+        "star":   {3: 5.0},
+        "alien":  {3: 20.0},
     },
 )
 
-# --- Treasure Grid (3×5, rows + cols) ---
+# --- Treasure Grid (3×5, rows only) ---
 _GEM    = Symbol("gem",    "💎", weight=4)
 _CROWN  = Symbol("crown",  "👑", weight=3)
 _TROPHY = Symbol("trophy", "🏆", weight=2)
@@ -211,12 +213,14 @@ TREASURE_GRID = SlotMachine(
     symbols=[_GEM, _CROWN, _TROPHY, _CHEST],
     rows=3,
     cols=5,
-    win_lines=["rows", "cols"],
+    win_lines=["rows"],
+    # RTP ≈ 87%: rows only; 3-col lines never reach count 4+, so cols removed from win_lines
+    # per row: P(4gem)×1+P(5gem)×6+P(4crown)×3+P(5crown)×10+P(4trophy)×5+P(5trophy)×18+P(4chest)×10+P(5chest)×60 ≈ 0.871
     pay_rules={
-        "gem":    {5: 10.0, 4: 5.0, 3: 2.0},
-        "crown":  {5: 15.0, 4: 8.0, 3: 3.0},
-        "trophy": {5: 25.0, 3: 5.0},
-        "chest":  {5: 100.0, 3: 10.0},
+        "gem":    {5: 6.0,  4: 1.0},
+        "crown":  {5: 10.0, 4: 3.0},
+        "trophy": {5: 18.0, 4: 5.0},
+        "chest":  {5: 60.0, 4: 10.0},
     },
 )
 
@@ -240,8 +244,8 @@ class TestClassicFruit(unittest.TestCase):
 
     def test_two_cherries_partial_win(self):
         result = CLASSIC_FRUIT.evaluate([[_CHERRY, _CHERRY, _LEMON]])
-        self.assertAlmostEqual(result.gross_payout, 1.5)   # 1.5x * 1.0
-        self.assertAlmostEqual(result.net, 0.5)
+        self.assertAlmostEqual(result.gross_payout, 0.5)   # 0.5x * 1.0
+        self.assertAlmostEqual(result.net, -0.5)
 
     def test_no_match_no_win(self):
         result = CLASSIC_FRUIT.evaluate([[_CHERRY, _LEMON, _GRAPE]])
@@ -250,7 +254,7 @@ class TestClassicFruit(unittest.TestCase):
 
     def test_seven_jackpot(self):
         result = CLASSIC_FRUIT.evaluate([[_SEVEN, _SEVEN, _SEVEN]])
-        self.assertAlmostEqual(result.gross_payout, 50.0)
+        self.assertAlmostEqual(result.gross_payout, 60.0)  # 60x * 1.0
 
     def test_best_payout_chosen_per_line(self):
         # Machine where both cherry (2×→5x) and lemon (2×→3x) match on the same line.
@@ -277,7 +281,6 @@ class TestSpaceMatrix(unittest.TestCase):
         self.assertTrue(all(len(row) == 3 for row in grid))
 
     def test_row_win(self):
-        # row0 wins; diagonals don't — [2][2] and [2][0] are non-rocket to avoid 2-rocket diag rule.
         grid = [
             [_ROCKET, _ROCKET, _ROCKET],
             [_MOON,   _STAR,   _ALIEN],
@@ -285,8 +288,8 @@ class TestSpaceMatrix(unittest.TestCase):
         ]
         result = SPACE_MATRIX.evaluate(grid)
         line_payouts = {w[0]: w[2] for w in result.winning_lines}
-        self.assertAlmostEqual(line_payouts.get("row0"), 8.0)  # 3 rockets = 4.0 * 2.0
-        self.assertEqual(len(result.winning_lines), 1)          # only row0, no diagonal fire
+        self.assertAlmostEqual(line_payouts.get("row0"), 2.0)  # 3 rockets = 1.0 * 2.0
+        self.assertEqual(len(result.winning_lines), 1)
 
     def test_main_diagonal_win(self):
         grid = [
@@ -296,7 +299,7 @@ class TestSpaceMatrix(unittest.TestCase):
         ]
         result = SPACE_MATRIX.evaluate(grid)
         line_payouts = {w[0]: w[2] for w in result.winning_lines}
-        self.assertAlmostEqual(line_payouts.get("diag_main"), 80.0)  # 3 aliens = 40.0 * 2.0
+        self.assertAlmostEqual(line_payouts.get("diag_main"), 40.0)  # 3 aliens = 20.0 * 2.0
 
     def test_anti_diagonal_win(self):
         grid = [
@@ -306,11 +309,9 @@ class TestSpaceMatrix(unittest.TestCase):
         ]
         result = SPACE_MATRIX.evaluate(grid)
         line_payouts = {w[0]: w[2] for w in result.winning_lines}
-        self.assertAlmostEqual(line_payouts.get("diag_anti"), 30.0)  # 3 stars = 15.0 * 2.0
+        self.assertAlmostEqual(line_payouts.get("diag_anti"), 10.0)  # 3 stars = 5.0 * 2.0
 
     def test_no_match_no_win(self):
-        # All rows and diagonals have one of each symbol — no run of 2+ anywhere.
-        # ROCKET is the only symbol with a 2-match rule; none appear twice in any line.
         grid = [
             [_ROCKET, _MOON,   _STAR],
             [_MOON,   _ALIEN,  _ROCKET],
@@ -332,14 +333,14 @@ class TestSpaceMatrix(unittest.TestCase):
         self.assertFalse(any("col" in lt for lt in line_types))
 
     def test_multiple_wins_accumulate(self):
-        # row0 and diag_main both win
+        # row0: 3 aliens = 20.0 * 2.0 = 40.0; diag_main: 3 aliens = 40.0 → total 80.0
         grid = [
-            [_ALIEN, _ALIEN,  _ALIEN],   # row0: 3 aliens = 80.0
+            [_ALIEN, _ALIEN,  _ALIEN],
             [_MOON,  _ALIEN,  _STAR],
-            [_STAR,  _ROCKET, _ALIEN],   # diag_main: ALIEN,ALIEN,ALIEN = 80.0
+            [_STAR,  _ROCKET, _ALIEN],
         ]
         result = SPACE_MATRIX.evaluate(grid)
-        self.assertAlmostEqual(result.gross_payout, 160.0)
+        self.assertAlmostEqual(result.gross_payout, 80.0)
 
 
 class TestTreasureGrid(unittest.TestCase):
@@ -349,26 +350,29 @@ class TestTreasureGrid(unittest.TestCase):
         self.assertEqual(len(grid), 3)
         self.assertTrue(all(len(row) == 5 for row in grid))
 
-    def test_row_win_three_chests(self):
+    def test_row_win_four_of_a_kind(self):
         grid = [
-            [_CHEST,  _CHEST,  _CHEST,  _CROWN, _GEM],
-            [_GEM,    _CROWN,  _GEM,    _GEM,   _GEM],
-            [_CROWN,  _GEM,    _CROWN,  _CROWN, _TROPHY],
+            [_CHEST,  _CHEST,  _CHEST,  _CHEST,  _GEM],    # 4 chests = 10.0 * 3.0 = 30.0
+            [_GEM,    _GEM,    _GEM,    _GEM,    _CROWN],   # 4 gems   =  1.0 * 3.0 =  3.0
+            [_CROWN,  _GEM,    _CROWN,  _CROWN,  _TROPHY],  # no 4-of-kind
         ]
         result = TREASURE_GRID.evaluate(grid)
         line_payouts = {w[0]: w[2] for w in result.winning_lines}
-        self.assertAlmostEqual(line_payouts.get("row0"), 30.0)   # 3 chests = 10.0 * 3.0
-        self.assertAlmostEqual(line_payouts.get("row1"), 15.0)   # 4 gems   = 5.0  * 3.0
+        self.assertAlmostEqual(line_payouts.get("row0"), 30.0)
+        self.assertAlmostEqual(line_payouts.get("row1"),  3.0)
 
-    def test_col_win_three_trophies(self):
+    def test_cols_not_evaluated(self):
+        # Columns are length 3; pay rules require count ≥ 4. No column can ever pay.
+        # This test uses a grid where a column has 3 identical symbols to make the
+        # assertion meaningful — if cols were evaluated, it would need a 3-count rule to fire.
         grid = [
-            [_TROPHY, _GEM,   _GEM,   _GEM,   _GEM],
-            [_TROPHY, _CROWN, _GEM,   _CROWN, _CROWN],
-            [_TROPHY, _GEM,   _CROWN, _GEM,   _CROWN],
+            [_CHEST, _GEM,   _GEM,   _GEM,   _GEM],
+            [_CHEST, _CROWN, _GEM,   _CROWN, _CROWN],
+            [_CHEST, _GEM,   _CROWN, _GEM,   _CROWN],
         ]
         result = TREASURE_GRID.evaluate(grid)
-        line_payouts = {w[0]: w[2] for w in result.winning_lines}
-        self.assertAlmostEqual(line_payouts.get("col0"), 15.0)   # 3 trophies = 5.0 * 3.0
+        line_types = [w[0] for w in result.winning_lines]
+        self.assertFalse(any("col" in lt for lt in line_types))
 
     def test_no_match_no_win(self):
         grid = [
@@ -381,8 +385,7 @@ class TestTreasureGrid(unittest.TestCase):
         self.assertEqual(result.winning_lines, [])
 
     def test_diagonals_not_evaluated(self):
-        # Grid with a jackpot on both diagonals — would win if diagonals were active.
-        # TREASURE_GRID only uses rows+cols, so no diag line type should appear.
+        # TREASURE_GRID uses rows only; no diag line type should ever appear.
         grid = [
             [_CHEST,  _GEM,    _GEM,    _GEM,    _CHEST],
             [_GEM,    _CHEST,  _GEM,    _CHEST,  _GEM],
@@ -399,13 +402,10 @@ class TestTreasureGrid(unittest.TestCase):
             [_TROPHY, _TROPHY, _TROPHY, _TROPHY, _TROPHY],
         ]
         result = TREASURE_GRID.evaluate(grid)
-        payouts = [w[2] for w in result.winning_lines]
-        # row0: 5 chests = 100.0 * 3.0 = 300.0
-        self.assertIn(300.0, payouts)
-        # row1: 5 gems = 10.0 * 3.0 = 30.0
-        self.assertIn(30.0, payouts)
-        # row2: 5 trophies = 25.0 * 3.0 = 75.0
-        self.assertIn(75.0, payouts)
+        line_payouts = {w[0]: w[2] for w in result.winning_lines}
+        self.assertAlmostEqual(line_payouts.get("row0"), 180.0)  # 5 chests  = 60.0 * 3.0
+        self.assertAlmostEqual(line_payouts.get("row1"),  18.0)  # 5 gems    =  6.0 * 3.0
+        self.assertAlmostEqual(line_payouts.get("row2"),  54.0)  # 5 trophies= 18.0 * 3.0
 
 
 class TestInsertBills(unittest.TestCase):

@@ -50,9 +50,9 @@ slot_machine.py
 │   └── _evaluate_line()  → best payout for one line
 │
 ├── Machine definitions
-│   ├── CLASSIC_FRUIT   1×3  rows only          🍒🍋🍇7️⃣
-│   ├── SPACE_MATRIX    3×3  rows + diagonals   🚀🌙⭐👾
-│   └── TREASURE_GRID   3×5  rows + cols        💎👑🏆🎁
+│   ├── CLASSIC_FRUIT   1×3  rows only          🍒🍋🍇7️⃣   RTP ≈ 88%
+│   ├── SPACE_MATRIX    3×3  rows + diagonals   🚀🌙⭐👾   RTP ≈ 89%
+│   └── TREASURE_GRID   3×5  rows only          💎👑🏆🎁   RTP ≈ 87%
 │
 ├── play_interactive()   — bill insertion, balance tracking, machine picker, spin loop
 ├── _insert_bills()      — prompts for whole-dollar amount, validates, returns int or None

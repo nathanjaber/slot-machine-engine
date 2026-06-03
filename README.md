@@ -81,28 +81,27 @@ The game ends automatically if your balance drops below the current machine's co
 ## Machines
 
 ### Classic Fruit — `1×3 array`
-One row of three reels. Win lines: **row only**.
+One row of three reels. Win lines: **row only**. RTP ≈ 88%.
 
 | Symbol | Display | Matches | Payout |
 |--------|---------|---------|--------|
 | Cherry | 🍒 | 3× | 5× cost |
-| Cherry | 🍒 | 2× | 1.5× cost |
-| Lemon  | 🍋 | 3× | 8× cost |
-| Grape  | 🍇 | 3× | 12× cost |
-| Seven  | 7️⃣  | 3× | 50× cost |
+| Cherry | 🍒 | 2× | 0.5× cost |
+| Lemon  | 🍋 | 3× | 9× cost |
+| Grape  | 🍇 | 3× | 14× cost |
+| Seven  | 7️⃣  | 3× | 60× cost |
 
 ---
 
 ### Space Matrix — `3×3 matrix`
-Three rows of three reels. Win lines: **rows + both diagonals**.
+Three rows of three reels. Win lines: **rows + both diagonals**. RTP ≈ 89%.
 
 | Symbol | Display | Matches | Payout |
 |--------|---------|---------|--------|
-| Rocket | 🚀 | 3× | 4× cost |
-| Rocket | 🚀 | 2× | 1× cost |
-| Moon   | 🌙 | 3× | 8× cost |
-| Star   | ⭐ | 3× | 15× cost |
-| Alien  | 👾 | 3× | 40× cost |
+| Rocket | 🚀 | 3× | 1× cost |
+| Moon   | 🌙 | 3× | 2× cost |
+| Star   | ⭐ | 3× | 5× cost |
+| Alien  | 👾 | 3× | 20× cost |
 
 Win lines evaluated: row 0, row 1, row 2, main diagonal (↘), anti-diagonal (↙).  
 Multiple lines can win in the same spin — payouts accumulate.
@@ -110,22 +109,22 @@ Multiple lines can win in the same spin — payouts accumulate.
 ---
 
 ### Treasure Grid — `3×5 matrix`
-Three rows of five reels. Win lines: **rows + columns**.
+Three rows of five reels. Win lines: **rows only**. RTP ≈ 87%.
+
+Minimum to win: 4 of the same symbol in a row of 5.
 
 | Symbol | Display | Matches | Payout |
 |--------|---------|---------|--------|
-| Gem    | 💎 | 3× | 2× cost |
-| Gem    | 💎 | 4× | 5× cost |
-| Gem    | 💎 | 5× | 10× cost |
-| Crown  | 👑 | 3× | 3× cost |
-| Crown  | 👑 | 4× | 8× cost |
-| Crown  | 👑 | 5× | 15× cost |
-| Trophy | 🏆 | 3× | 5× cost |
-| Trophy | 🏆 | 5× | 25× cost |
-| Chest  | 🎁 | 3× | 10× cost |
-| Chest  | 🎁 | 5× | 100× cost |
+| Gem    | 💎 | 4× | 1× cost |
+| Gem    | 💎 | 5× | 6× cost |
+| Crown  | 👑 | 4× | 3× cost |
+| Crown  | 👑 | 5× | 10× cost |
+| Trophy | 🏆 | 4× | 5× cost |
+| Trophy | 🏆 | 5× | 18× cost |
+| Chest  | 🎁 | 4× | 10× cost |
+| Chest  | 🎁 | 5× | 60× cost |
 
-Win lines evaluated: 3 rows + 5 columns = up to 8 winning lines per spin.
+Win lines evaluated: 3 rows = up to 3 winning lines per spin.
 
 ---
 
